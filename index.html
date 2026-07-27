@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaxmat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12141a;
+    --panel:#1a1d25;
+    --panel-2:#20242e;
+    --ivory:#ece3d2;
+    --olive:#4a5d45;
+    --olive-dark:#3a4a37;
+    --brass:#c9a24a;
+    --brass-dim:#8a7038;
+    --text:#e9e6de;
+    --text-dim:#9a9689;
+    --danger:#b5544a;
+    --board-size: min(86vw, 560px);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #1e2230 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, #23201a 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 60px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:clamp(28px,5vw,42px);
+    letter-spacing:0.5px;
+    margin:0 0 4px;
+    color:var(--ivory);
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin-bottom:10px;
+  }
+  .subtitle{
+    color:var(--text-dim);
+    font-size:14px;
+    margin-bottom:28px;
+    text-align:center;
+    max-width:480px;
+  }
+
+  /* ---- Setup panel ---- */
+  .setup{
+    background:var(--panel);
+    border:1px solid #2a2e39;
+    border-radius:16px;
+    padding:28px 26px;
+    width:min(92vw,420px);
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .field-label{
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:8px;
+    display:block;
+  }
+  .choice-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .choice-row.three{grid-template-columns:1fr 1fr 1fr;}
+  .choice-btn{
+    background:var(--panel-2);
+    border:1px solid #2f3340;
+    color:var(--text);
+    padding:12px 8px;
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s ease;
+    text-align:center;
+  }
+  .choice-btn:hover{border-color:var(--brass-dim);}
+  .choice-btn.active{
+    background:linear-gradient(180deg,var(--brass) 0%, var(--brass-dim) 100%);
+    color:#1a1508;
+    border-color:var(--brass);
+  }
+  .sub-options{display:none;flex-direction:column;gap:20px;}
+  .sub-options.show{display:flex;}
+  .start-btn{
+    margin-top:6px;
+    background:var(--olive);
+    color:var(--ivory);
+    border:1px solid #5c7255;
+    padding:14px;
+    border-radius:10px;
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    transition:filter .15s ease;
+    font-family:'Inter',sans-serif;
+  }
+  .start-btn:hover{filter:brightness(1.12);}
+
+  /* ---- Game area ---- */
+  .game-wrap{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;}
+  .game-wrap.show{display:flex;}
+  .top-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:var(--board-size);
+    gap:10px;
+  }
+  .status{
+    font-size:14px;
+    font-weight:600;
+    color:var(--ivory);
+    background:var(--panel-2);
+    border:1px solid #2f3340;
+    padding:8px 14px;
+    border-radius:999px;
+    min-width:180px;
+    text-align:center;
+  }
+  .status.check{color:#fff;background:linear-gradient(90deg,var(--danger),#8a3830);border-color:var(--danger);}
+  .newgame-btn{
+    background:transparent;
+    border:1px solid #3a3e4a;
+    color:var(--text-dim);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .newgame-btn:hover{color:var(--brass);border-color:var(--brass-dim);}
+
+  .captured-row{
+    width:var(--board-size);
+    display:flex;
+    justify-content:space-between;
+    font-size:20px;
+    min-height:22px;
+    color:var(--text-dim);
+    letter-spacing:2px;
+  }
+
+  .board{
+    width:var(--board-size);
+    height:var(--board-size);
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    grid-template-rows:repeat(8,1fr);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 25px 70px -25px rgba(0,0,0,0.75), 0 0 0 6px #24160a, 0 0 0 8px var(--brass-dim);
+  }
+  .sq{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:calc(var(--board-size)/11.5);
+    cursor:pointer;
+    user-select:none;
+  }
+  .sq.light{background:var(--ivory);}
+  .sq.dark{background:var(--olive);}
+  .sq .piece{
+    position:relative;
+    z-index:3;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+    transition:transform .08s ease;
+  }
+  .sq.selected::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    box-shadow:inset 0 0 0 3px var(--brass);
+    z-index:2;
+  }
+  .sq.lastmove{box-shadow:inset 0 0 0 999px rgba(201,162,74,0.28);}
+  .sq.check-king{box-shadow:inset 0 0 0 999px rgba(181,84,74,0.55);}
+  .sq .dot{
+    position:absolute;
+    width:26%;
+    height:26%;
+    border-radius:50%;
+    background:rgba(30,25,15,0.35);
+    z-index:2;
+  }
+  .sq .ring{
+    position:absolute;
+    inset:6%;
+    border-radius:50%;
+    box-shadow:inset 0 0 0 4px rgba(30,25,15,0.45);
+    z-index:2;
+  }
+  .coords{
+    position:absolute;
+    font-size:10px;
+    font-weight:700;
+    opacity:0.55;
+    z-index:1;
+  }
+  .coords.file{bottom:2px;right:4px;}
+  .coords.rank{top:2px;left:4px;}
+  .sq.light .coords{color:var(--olive-dark);}
+  .sq.dark .coords{color:var(--ivory);}
+
+  .history-wrap{
+    width:var(--board-size);
+    background:var(--panel);
+    border:1px solid #2a2e39;
+    border-radius:12px;
+    padding:12px 14px;
+    max-height:140px;
+    overflow-y:auto;
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  .history-wrap b{color:var(--brass);}
+  .history-row{display:flex;gap:10px;padding:2px 0;}
+  .history-row .num{width:26px;color:var(--text-dim);}
+  .history-row .mv{color:var(--text);}
+
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(10,10,14,0.72);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .overlay-card{
+    background:var(--panel);
+    border:1px solid var(--brass-dim);
+    border-radius:16px;
+    padding:30px 34px;
+    text-align:center;
+    max-width:320px;
+  }
+  .overlay-card h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:30px;
+    color:var(--brass);
+    margin:0 0 8px;
+  }
+  .overlay-card p{color:var(--text-dim);font-size:14px;margin:0 0 20px;}
+  .overlay-card button{
+    background:linear-gradient(180deg,var(--brass) 0%, var(--brass-dim) 100%);
+    border:none;
+    color:#1a1508;
+    padding:12px 22px;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .promo-row{display:flex;gap:10px;justify-content:center;margin-top:6px;}
+  .promo-btn{
+    font-size:34px;
+    background:var(--panel-2);
+    border:1px solid #2f3340;
+    border-radius:10px;
+    width:56px;height:56px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .promo-btn:hover{border-color:var(--brass);}
+  .thinking{
+    font-size:12px;
+    color:var(--brass);
+    letter-spacing:1px;
+    height:16px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">Ikki kishi yoki botga qarshi</div>
+  <h1>Shaxmat</h1>
+  <p class="subtitle">Donani bosing — yura oladigan barcha yo'llar taxtada belgilanadi. Keyin kerakli katakka bosib yuring.</p>
+
+  <div class="setup" id="setupPanel">
+    <div>
+      <span class="field-label">O'yin turi</span>
+      <div class="choice-row">
+        <button class="choice-btn active" data-mode="pvp">Ikki kishi</button>
+        <button class="choice-btn" data-mode="bot">Bot bilan</button>
+      </div>
+    </div>
+
+    <div class="sub-options" id="botOptions">
+      <div>
+        <span class="field-label">Bot darajasi</span>
+        <div class="choice-row three">
+          <button class="choice-btn" data-diff="easy">Oson</button>
+          <button class="choice-btn active" data-diff="medium">O'rtacha</button>
+          <button class="choice-btn" data-diff="hard">Qiyin</button>
+        </div>
+      </div>
+      <div>
+        <span class="field-label">Siz qaysi rangda o'ynaysiz</span>
+        <div class="choice-row">
+          <button class="choice-btn active" data-color="w">Oq (birinchi)</button>
+          <button class="choice-btn" data-color="b">Qora</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">O'yinni boshlash</button>
+  </div>
+
+  <div class="game-wrap" id="gameWrap">
+    <div class="top-bar">
+      <div class="status" id="statusBox">Oqning yurishi</div>
+      <button class="newgame-btn" id="newGameBtn">Yangi o'yin</button>
+    </div>
+    <div class="captured-row">
+      <div id="capturedByBlack"></div>
+      <div id="capturedByWhite"></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="thinking" id="thinkingBox"></div>
+    <div class="history-wrap"><b>Yurishlar:</b><div id="historyList"></div></div>
+  </div>
+
+  <div class="overlay" id="promoOverlay">
+    <div class="overlay-card">
+      <h2>Piyoda kimga aylanadi?</h2>
+      <p>Bir figurani tanlang</p>
+      <div class="promo-row" id="promoRow"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOverlay">
+    <div class="overlay-card">
+      <h2 id="endTitle">O'yin tugadi</h2>
+      <p id="endText"></p>
+      <button id="endNewGame">Yangi o'yin</button>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   CHESS ENGINE
+   board index 0..63 : row = floor(i/8) (0 = rank8 top), col = i%8 (0=file a)
+   ========================================================= */
+const GLYPH = {wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',
+               bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+const VAL = {p:100,n:320,b:330,r:500,q:900,k:20000};
+
+// simple piece-square tables (white perspective, row0=rank8..row7=rank1)
+const PST_PAWN = [
+ 0,0,0,0,0,0,0,0,
+ 50,50,50,50,50,50,50,50,
+ 10,10,20,30,30,20,10,10,
+ 5,5,10,25,25,10,5,5,
+ 0,0,0,20,20,0,0,0,
+ 5,-5,-10,0,0,-10,-5,5,
+ 5,10,10,-20,-20,10,10,5,
+ 0,0,0,0,0,0,0,0
+];
+const PST_KNIGHT = [
+ -50,-40,-30,-30,-30,-30,-40,-50,
+ -40,-20,0,0,0,0,-20,-40,
+ -30,0,10,15,15,10,0,-30,
+ -30,5,15,20,20,15,5,-30,
+ -30,0,15,20,20,15,0,-30,
+ -30,5,10,15,15,10,5,-30,
+ -40,-20,0,5,5,0,-20,-40,
+ -50,-40,-30,-30,-30,-30,-40,-50
+];
+const PST_BISHOP = [
+ -20,-10,-10,-10,-10,-10,-10,-20,
+ -10,0,0,0,0,0,0,-10,
+ -10,0,5,10,10,5,0,-10,
+ -10,5,5,10,10,5,5,-10,
+ -10,0,10,10,10,10,0,-10,
+ -10,10,10,10,10,10,10,-10,
+ -10,5,0,0,0,0,5,-10,
+ -20,-10,-10,-10,-10,-10,-10,-20
+];
+const PST_KING = [
+ -30,-40,-40,-50,-50,-40,-40,-30,
+ -30,-40,-40,-50,-50,-40,-40,-30,
+ -30,-40,-40,-50,-50,-40,-40,-30,
+ -30,-40,-40,-50,-50,-40,-40,-30,
+ -20,-30,-30,-40,-40,-30,-30,-20,
+ -10,-20,-20,-20,-20,-20,-20,-10,
+ 20,20,0,0,0,0,20,20,
+ 20,30,10,0,0,10,30,20
+];
+
+function rc(sq){return {row:(sq/8)|0, col:sq%8};}
+function idx(row,col){return row*8+col;}
+function inBounds(row,col){return row>=0&&row<8&&col>=0&&col<8;}
+
+function initialBoard(){
+  const b = new Array(64).fill(null);
+  const back = ['r','n','b','q','k','b','n','r'];
+  for(let c=0;c<8;c++){
+    b[idx(0,c)] = 'b'+back[c];
+    b[idx(1,c)] = 'bp';
+    b[idx(6,c)] = 'wp';
+    b[idx(7,c)] = 'w'+back[c];
+  }
+  return b;
+}
+
+function newState(){
+  return {
+    board: initialBoard(),
+    turn:'w',
+    castling:{wk:true,wq:true,bk:true,bq:true},
+    ep:null // en-passant target square index
+  };
+}
+
+function cloneState(s){
+  return {board:s.board.slice(), turn:s.turn, castling:{...s.castling}, ep:s.ep};
+}
+
+const SLIDE_ROOK = [[-1,0],[1,0],[0,-1],[0,1]];
+const SLIDE_BISHOP = [[-1,-1],[-1,1],[1,-1],[1,1]];
+const KNIGHT_OFF = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KING_OFF = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+function pieceAt(board,sq){return board[sq];}
+function colorOf(piece){return piece? piece[0]:null;}
+function typeOf(piece){return piece? piece[1]:null;}
+
+// pseudo-legal moves for one square (no check filtering), used for both real moves and attack-detection base
+function pseudoMoves(state, sq, forAttackOnly){
+  const board = state.board;
+  const piece = board[sq];
+  if(!piece) return [];
+  const color = colorOf(piece);
+  const type = typeOf(piece);
+  const {row,col} = rc(sq);
+  const moves = [];
+
+  function addIfOk(r,c,captureOnly,noCaptureOnly){
+    if(!inBounds(r,c)) return false;
+    const t = idx(r,c);
+    const target = board[t];
+    if(target && colorOf(target)===color) return false; // blocked by own piece, stop sliding
+    if(captureOnly && !target) return false;
+    if(noCaptureOnly && target) return false;
+    moves.push({from:sq,to:t});
+    return !target; // true => empty, can continue sliding
+  }
+
+  if(type==='p'){
+    const dir = color==='w' ? -1 : 1;
+    const startRow = color==='w' ? 6 : 1;
+    // forward (not for attack-only detection)
+    if(!forAttackOnly){
+      const r1 = row+dir;
+      if(inBounds(r1,col) && !board[idx(r1,col)]){
+        moves.push({from:sq,to:idx(r1,col)});
+        const r2 = row+2*dir;
+        if(row===startRow && !board[idx(r2,col)]){
+          moves.push({from:sq,to:idx(r2,col), doubleStep:true});
+        }
+      }
+    }
+    // captures / attacks
+    for(const dc of [-1,1]){
+      const r1=row+dir, c1=col+dc;
+      if(!inBounds(r1,c1)) continue;
+      const t = idx(r1,c1);
+      if(forAttackOnly){
+        moves.push({from:sq,to:t}); // square attacked regardless of occupancy
+      } else {
+        const target = board[t];
+        if(target && colorOf(target)!==color){
+          moves.push({from:sq,to:t});
+        } else if(!target && state.ep===t){
+          moves.push({from:sq,to:t, isEnPassant:true});
+        }
+      }
+    }
+  } else if(type==='n'){
+    for(const [dr,dc] of KNIGHT_OFF){
+      const r=row+dr,c=col+dc;
+      if(!inBounds(r,c)) continue;
+      const t=idx(r,c);
+      const target=board[t];
+      if(target && colorOf(target)===color) continue;
+      moves.push({from:sq,to:t});
+    }
+  } else if(type==='b' || type==='r' || type==='q'){
+    let dirs=[];
+    if(type==='b') dirs=SLIDE_BISHOP;
+    else if(type==='r') dirs=SLIDE_ROOK;
+    else dirs=SLIDE_ROOK.concat(SLIDE_BISHOP);
+    for(const [dr,dc] of dirs){
+      let r=row+dr,c=col+dc;
+      while(inBounds(r,c)){
+        const t=idx(r,c);
+        const target=board[t];
+        if(target && colorOf(target)===color) break;
+        moves.push({from:sq,to:t});
+        if(target) break;
+        r+=dr;c+=dc;
+      }
+    }
+  } else if(type==='k'){
+    for(const [dr,dc] of KING_OFF){
+      const r=row+dr,c=col+dc;
+      if(!inBounds(r,c)) continue;
+      const t=idx(r,c);
+      const target=board[t];
+      if(target && colorOf(target)===color) continue;
+      moves.push({from:sq,to:t});
+    }
+    // castling
+    if(!forAttackOnly){
+      const homeRow = color==='w' ? 7 : 0;
+      if(row===homeRow && col===4){
+        const kSideOk = color==='w'? state.castling.wk : state.castling.bk;
+        const qSideOk = color==='w'? state.castling.wq : state.castling.bq;
+        if(kSideOk && !board[idx(homeRow,5)] && !board[idx(homeRow,6)] &&
+           board[idx(homeRow,7)]===color+'r'){
+          if(!isSquareAttacked(state, idx(homeRow,4), opp(color)) &&
+             !isSquareAttacked(state, idx(homeRow,5), opp(color)) &&
+             !isSquareAttacked(state, idx(homeRow,6), opp(color))){
+            moves.push({from:sq,to:idx(homeRow,6), isCastle:'k'});
+          }
+        }
+        if(qSideOk && !board[idx(homeRow,3)] && !board[idx(homeRow,2)] && !board[idx(homeRow,1)] &&
+           board[idx(homeRow,0)]===color+'r'){
+          if(!isSquareAttacked(state, idx(homeRow,4), opp(color)) &&
+             !isSquareAttacked(state, idx(homeRow,3), opp(color)) &&
+             !isSquareAttacked(state, idx(homeRow,2), opp(color))){
+            moves.push({from:sq,to:idx(homeRow,2), isCastle:'q'});
+          }
+        }
+      }
+    }
+  }
+  return moves;
+}
+
+function opp(c){return c==='w'?'b':'w';}
+
+function isSquareAttacked(state, sq, byColor){
+  const board = state.board;
+  for(let i=0;i<64;i++){
+    const p = board[i];
+    if(!p || colorOf(p)!==byColor) continue;
+    const mvs = pseudoMoves(state, i, true);
+    for(const m of mvs){ if(m.to===sq) return true; }
+  }
+  return false;
+}
+
+function findKing(state,color){
+  for(let i=0;i<64;i++){
+    if(state.board[i]===color+'k') return i;
+  }
+  return -1;
+}
+
+function isInCheck(state,color){
+  const k = findKing(state,color);
+  if(k===-1) return false;
+  return isSquareAttacked(state,k,opp(color));
+}
+
+// apply a move, returns new state (does not mutate original)
+function applyMove(state, move, promotionType){
+  const ns = cloneState(state);
+  const board = ns.board;
+  const piece = board[move.from];
+  const color = colorOf(piece);
+  const type = typeOf(piece);
+  let captured = board[move.to];
+
+  ns.ep = null;
+
+  if(move.isEnPassant){
+    const capRow = rc(move.from).row;
+    const capCol = rc(move.to).col;
+    captured = board[idx(capRow,capCol)];
+    board[idx(capRow,capCol)] = null;
+  }
+
+  board[move.to] = piece;
+  board[move.from] = null;
+
+  if(move.doubleStep){
+    const midRow = (rc(move.from).row + rc(move.to).row)/2;
+    ns.ep = idx(midRow, rc(move.from).col);
+  }
+
+  if(type==='p'){
+    const promoRow = color==='w'?0:7;
+    if(rc(move.to).row===promoRow){
+      board[move.to] = color + (promotionType||'q');
+    }
+  }
+
+  if(move.isCastle){
+    const row = rc(move.from).row;
+    if(move.isCastle==='k'){
+      board[idx(row,5)] = board[idx(row,7)];
+      board[idx(row,7)] = null;
+    } else {
+      board[idx(row,3)] = board[idx(row,0)];
+      board[idx(row,0)] = null;
+    }
+  }
+
+  // update castling rights
+  if(type==='k'){
+    if(color==='w'){ns.castling.wk=false; ns.castling.wq=false;}
+    else {ns.castling.bk=false; ns.castling.bq=false;}
+  }
+  function clearRookRight(sqIndex){
+    if(sqIndex===idx(7,0)) ns.castling.wq=false;
+    if(sqIndex===idx(7,7)) ns.castling.wk=false;
+    if(sqIndex===idx(0,0)) ns.castling.bq=false;
+    if(sqIndex===idx(0,7)) ns.castling.bk=false;
+  }
+  clearRookRight(move.from);
+  clearRookRight(move.to);
+
+  ns.turn = opp(state.turn);
+  move._captured = captured;
+  return ns;
+}
+
+function legalMovesForSquare(state, sq){
+  const piece = state.board[sq];
+  if(!piece) return [];
+  const color = colorOf(piece);
+  const pseudo = pseudoMoves(state, sq, false);
+  const legal = [];
+  for(const m of pseudo){
+    const ns = applyMove(state, m, 'q');
+    if(!isInCheck(ns, color)) legal.push(m);
+  }
+  return legal;
+}
+
+function allLegalMoves(state, color){
+  const out = [];
+  for(let i=0;i<64;i++){
+    const p = state.board[i];
+    if(!p || colorOf(p)!==color) continue;
+    const mv = legalMovesForSquare(state, i);
+    out.push(...mv);
+  }
+  return out;
+}
+
+function gameStatus(state){
+  const color = state.turn;
+  const moves = allLegalMoves(state,color);
+  const check = isInCheck(state,color);
+  if(moves.length===0){
+    if(check) return {over:true, result: color==='w'?'black':'white', reason:'checkmate'};
+    return {over:true, result:'draw', reason:'stalemate'};
+  }
+  return {over:false, check};
+}
+
+/* ---------- evaluation & bot ---------- */
+function evaluate(state){
+  let score = 0;
+  for(let i=0;i<64;i++){
+    const p = state.board[i];
+    if(!p) continue;
+    const c = colorOf(p), t = typeOf(p);
+    let v = VAL[t];
+    const sqForTable = c==='w' ? i : (63-i);
+    if(t==='p') v += PST_PAWN[sqForTable];
+    else if(t==='n') v += PST_KNIGHT[sqForTable];
+    else if(t==='b') v += PST_BISHOP[sqForTable];
+    else if(t==='k') v += PST_KING[sqForTable];
+    score += c==='w' ? v : -v;
+  }
+  return score;
+}
+
+function minimax(state, depth, alpha, beta){
+  const moves = allLegalMoves(state, state.turn);
+  if(moves.length===0){
+    if(isInCheck(state,state.turn)){
+      return state.turn==='w' ? -99000-depth : 99000+depth;
+    }
+    return 0;
+  }
+  if(depth===0){
+    return evaluate(state);
+  }
+  if(state.turn==='w'){
+    let best=-Infinity;
+    for(const m of moves){
+      const ns = applyMove(state,m,'q');
+      const val = minimax(ns, depth-1, alpha, beta);
+      if(val>best) best=val;
+      if(val>alpha) alpha=val;
+      if(beta<=alpha) break;
+    }
+    return best;
+  } else {
+    let best=Infinity;
+    for(const m of moves){
+      const ns = applyMove(state,m,'q');
+      const val = minimax(ns, depth-1, alpha, beta);
+      if(val<best) best=val;
+      if(val<beta) beta=val;
+      if(beta<=alpha) break;
+    }
+    return best;
+  }
+}
+
+function chooseBotMove(state, difficulty){
+  const color = state.turn;
+  const moves = allLegalMoves(state, color);
+  if(moves.length===0) return null;
+
+  if(difficulty==='easy'){
+    // 55% random move, otherwise shallow (depth 1) best move
+    if(Math.random() < 0.55){
+      return moves[Math.floor(Math.random()*moves.length)];
+    }
+    return pickBest(state, moves, 1, color);
+  }
+  if(difficulty==='medium'){
+    return pickBest(state, moves, 2, color);
+  }
+  // hard
+  return pickBest(state, moves, 3, color);
+}
+
+function pickBest(state, moves, depth, color){
+  let bestMoves = [];
+  let bestVal = color==='w' ? -Infinity : Infinity;
+  for(const m of moves){
+    const ns = applyMove(state, m, 'q');
+    const val = minimax(ns, depth-1, -Infinity, Infinity);
+    if(color==='w'){
+      if(val>bestVal){bestVal=val; bestMoves=[m];}
+      else if(val===bestVal) bestMoves.push(m);
+    } else {
+      if(val<bestVal){bestVal=val; bestMoves=[m];}
+      else if(val===bestVal) bestMoves.push(m);
+    }
+  }
+  return bestMoves[Math.floor(Math.random()*bestMoves.length)];
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+let state = newState();
+let selected = null;
+let selectedLegal = [];
+let mode = 'pvp';
+let difficulty = 'medium';
+let humanColor = 'w';
+let lastMove = null;
+let gameOver = false;
+let historyEntries = [];
+
+const FILES = ['a','b','c','d','e','f','g','h'];
+
+function squareName(sq){
+  const {row,col} = rc(sq);
+  return FILES[col] + (8-row);
+}
+
+function pieceLetter(type){
+  return {p:'',n:'N',b:'B',r:'R',q:'Q',k:'K'}[type];
+}
+
+/* ---- setup screen wiring ---- */
+const setupPanel = document.getElementById('setupPanel');
+const gameWrap = document.getElementById('gameWrap');
+const botOptions = document.getElementById('botOptions');
+
+document.querySelectorAll('[data-mode]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-mode]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    botOptions.classList.toggle('show', mode==='bot');
+  });
+});
+document.querySelectorAll('[data-diff]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-diff]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    difficulty = btn.dataset.diff;
+  });
+});
+document.querySelectorAll('[data-color]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-color]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    humanColor = btn.dataset.color;
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  setupPanel.style.display='none';
+  gameWrap.classList.add('show');
+  startNewGame();
+});
+document.getElementById('newGameBtn').addEventListener('click', backToSetup);
+document.getElementById('endNewGame').addEventListener('click', backToSetup);
+
+function backToSetup(){
+  document.getElementById('endOverlay').classList.remove('show');
+  gameWrap.classList.remove('show');
+  setupPanel.style.display='flex';
+}
+
+function startNewGame(){
+  state = newState();
+  selected=null; selectedLegal=[]; lastMove=null; gameOver=false; historyEntries=[];
+  document.getElementById('historyList').innerHTML='';
+  renderBoard();
+  updateStatus();
+  maybeBotTurn();
+}
+
+/* ---- board rendering ---- */
+const boardEl = document.getElementById('board');
+
+function renderBoard(){
+  boardEl.innerHTML='';
+  const st = gameStatus(state);
+  const kingSq = st.over && st.reason==='checkmate' ? findKing(state, state.turn) :
+                 (st.check ? findKing(state, state.turn) : -1);
+
+  for(let row=0; row<8; row++){
+    for(let col=0; col<8; col++){
+      const i = idx(row,col);
+      const div = document.createElement('div');
+      const light = (row+col)%2===0;
+      div.className = 'sq ' + (light?'light':'dark');
+      if(lastMove && (i===lastMove.from || i===lastMove.to)) div.classList.add('lastmove');
+      if(i===kingSq) div.classList.add('check-king');
+      if(selected===i) div.classList.add('selected');
+      div.dataset.sq = i;
+
+      const piece = state.board[i];
+      if(piece){
+        const span = document.createElement('span');
+        span.className='piece';
+        span.textContent = GLYPH[piece];
+        span.style.color = colorOf(piece)==='w' ? '#f7f3ea' : '#171a15';
+        span.style.webkitTextStroke = colorOf(piece)==='w' ? '1px #6b5a2e' : '1px #d8cba0';
+        div.appendChild(span);
+      }
+
+      const legalHere = selectedLegal.find(m=>m.to===i);
+      if(legalHere){
+        const marker = document.createElement('div');
+        marker.className = piece ? 'ring' : 'dot';
+        div.appendChild(marker);
+      }
+
+      if(col===0){
+        const r = document.createElement('span');
+        r.className='coords rank';
+        r.textContent = 8-row;
+        div.appendChild(r);
+      }
+      if(row===7){
+        const f = document.createElement('span');
+        f.className='coords file';
+        f.textContent = FILES[col];
+        div.appendChild(f);
+      }
+
+      div.addEventListener('click', ()=>onSquareClick(i));
+      boardEl.appendChild(div);
+    }
+  }
+  renderCaptured();
+}
+
+function renderCaptured(){
+  const byWhite=[], byBlack=[]; // captured by white = black pieces removed
+  for(const h of historyEntries){
+    if(h.captured){
+      if(colorOf(h.captured)==='b') byWhite.push(GLYPH[h.captured]);
+      else byBlack.push(GLYPH[h.captured]);
+    }
+  }
+  document.getElementById('capturedByWhite').textContent = byWhite.join(' ');
+  document.getElementById('capturedByBlack').textContent = byBlack.join(' ');
+}
+
+function isHumanTurnAllowed(){
+  if(mode==='pvp') return true;
+  return state.turn===humanColor;
+}
+
+function onSquareClick(i){
+  if(gameOver) return;
+  if(!isHumanTurnAllowed()) return;
+
+  const piece = state.board[i];
+
+  if(selected!==null){
+    const mv = selectedLegal.find(m=>m.to===i);
+    if(mv){
+      executeMove(mv);
+      return;
+    }
+  }
+
+  if(piece && colorOf(piece)===state.turn){
+    selected = i;
+    selectedLegal = legalMovesForSquare(state, i);
+    renderBoard();
+  } else {
+    selected=null; selectedLegal=[];
+    renderBoard();
+  }
+}
+
+function executeMove(mv){
+  const piece = state.board[mv.from];
+  const type = typeOf(piece);
+  const promoRow = colorOf(piece)==='w' ? 0 : 7;
+
+  if(type==='p' && rc(mv.to).row===promoRow){
+    showPromotionPicker(colorOf(piece), (chosen)=>{
+      finalizeMove(mv, chosen);
+    });
+  } else {
+    finalizeMove(mv, 'q');
+  }
+}
+
+function finalizeMove(mv, promotion){
+  const movingColor = state.turn;
+  const piece = state.board[mv.from];
+  const type = typeOf(piece);
+  const fromName = squareName(mv.from);
+  const toName = squareName(mv.to);
+
+  const ns = applyMove(state, mv, promotion);
+  const captured = mv._captured;
+
+  let notation;
+  if(mv.isCastle==='k') notation = 'O-O';
+  else if(mv.isCastle==='q') notation = 'O-O-O';
+  else {
+    notation = pieceLetter(type) + fromName + (captured?'x':'-') + toName;
+    if(type==='p' && promotion!=='q' && rc(mv.to).row===(movingColor==='w'?0:7)) notation += '='+promotion.toUpperCase();
+  }
+
+  state = ns;
+  lastMove = {from:mv.from, to:mv.to};
+  selected=null; selectedLegal=[];
+
+  const st = gameStatus(state);
+  if(st.over && st.reason==='checkmate') notation += '#';
+  else if(st.check) notation += '+';
+
+  historyEntries.push({notation, captured, color:movingColor});
+  addHistoryRow(historyEntries.length, notation, movingColor);
+
+  renderBoard();
+  updateStatus();
+
+  if(st.over){
+    endGame(st);
+    return;
+  }
+  maybeBotTurn();
+}
+
+function addHistoryRow(n, notation, color){
+  const list = document.getElementById('historyList');
+  if(color==='w'){
+    const row = document.createElement('div');
+    row.className='history-row';
+    row.innerHTML = `<span class="num">${Math.ceil(n/2)}.</span><span class="mv">${notation}</span>`;
+    row.dataset.idx = n;
+    list.appendChild(row);
+  } else {
+    const last = list.lastElementChild;
+    if(last){
+      const span = document.createElement('span');
+      span.className='mv';
+      span.textContent = notation;
+      last.appendChild(span);
+    }
+  }
+  list.scrollTop = list.scrollHeight;
+}
+
+function updateStatus(){
+  const box = document.getElementById('statusBox');
+  const st = gameStatus(state);
+  const whoName = state.turn==='w' ? 'Oq' : 'Qora';
+  if(st.over) return;
+  box.textContent = whoName + ' yuradi' + (st.check ? ' — shoh xavf ostida!' : '');
+  box.classList.toggle('check', !!st.check);
+}
+
+function endGame(st){
+  gameOver = true;
+  const overlay = document.getElementById('endOverlay');
+  const title = document.getElementById('endTitle');
+  const text = document.getElementById('endText');
+  if(st.reason==='checkmate'){
+    const winner = st.result==='white' ? 'Oq' : 'Qora';
+    title.textContent = 'Mot!';
+    text.textContent = winner + ' g\'alaba qozondi.';
+  } else {
+    title.textContent = "Durang";
+    text.textContent = "Yurish yo'q — pat holati.";
+  }
+  overlay.classList.add('show');
+}
+
+function showPromotionPicker(color, cb){
+  const overlay = document.getElementById('promoOverlay');
+  const row = document.getElementById('promoRow');
+  row.innerHTML='';
+  ['q','r','b','n'].forEach(t=>{
+    const btn = document.createElement('button');
+    btn.className='promo-btn';
+    btn.textContent = GLYPH[color+t];
+    btn.style.color = color==='w' ? '#f7f3ea' : '#171a15';
+    btn.addEventListener('click', ()=>{
+      overlay.classList.remove('show');
+      cb(t);
+    });
+    row.appendChild(btn);
+  });
+  overlay.classList.add('show');
+}
+
+function maybeBotTurn(){
+  if(gameOver) return;
+  if(mode!=='bot') return;
+  if(state.turn===humanColor) return;
+
+  const thinking = document.getElementById('thinkingBox');
+  thinking.textContent = 'Bot o\'ylayapti...';
+  setTimeout(()=>{
+    const mv = chooseBotMove(state, difficulty);
+    thinking.textContent='';
+    if(!mv) return;
+    executeMove(mv);
+  }, 350 + Math.random()*350);
+}
+</script>
+</body>
+</html>
